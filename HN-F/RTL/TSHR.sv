@@ -53,6 +53,9 @@ module TSHR
   parameter chi_pkg::nid_list_t RNF_NID = chi_pkg::NID_SEQ1,  // node ID of RN-F index i (snoop TgtID)
   parameter int SF_WAYW        = 1,
   parameter bit SF_BROADCAST   = 1'b0,   // 1: snoop every other RN-F, ignore the filter's presence bits
+  // requester index i can be snooped. 0: a cacheless requester (RN-I) with no
+  // snoop channel; it is never snooped, also not with SF_BROADCAST = 1
+  parameter logic [chi_pkg::MAX_NODES-1:0] SNOOPABLE = '1,
   localparam int RNF_IDX_W     = (NUM_RNF <= 1) ? 1 : $clog2(NUM_RNF)
 ) (
   input  wire clk,
@@ -252,6 +255,7 @@ module TSHR
   logic [NUM_RNF-1:0]       req_bit;
 
   assign req_bit = NUM_RNF'(1) << req_port_i;
+  localparam logic [NUM_RNF-1:0] SNP_OK = SNOOPABLE[NUM_RNF-1:0];   // requesters that may be snooped
 
   logic [BeatCntW:0]        req_beats;
   logic [BeatCntW-1:0]      first_beat;
@@ -424,7 +428,7 @@ module TSHR
     end else if (opcode_q == REQ_EVICT) begin
       state_d = ST_COMP_SEND;
     end else begin
-      start_snoops((SF_BROADCAST ? {NUM_RNF{1'b1}} : pres) & ~req_bit, 1'b0);
+      start_snoops((SF_BROADCAST ? {NUM_RNF{1'b1}} : pres) & ~req_bit & SNP_OK, 1'b0);
     end
   endfunction
 
@@ -577,7 +581,7 @@ module TSHR
       if (sf_lk_victim_i && (sf_lk_victim_pres_i != '0)) begin
         bi_d       = 1'b1;
         bi_addr_d  = sf_lk_victim_addr_i;
-        start_snoops(sf_lk_victim_pres_i, 1'b1);
+        start_snoops(sf_lk_victim_pres_i & SNP_OK, 1'b1);
       end else begin
         sfpres_d = sf_lk_pres_i;
         start_main(sf_lk_pres_i);

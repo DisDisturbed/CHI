@@ -1,0 +1,88 @@
+=== TB_rni_proto: SEED=4 RNI_TRK=4 rounds=12 x 80 ===
+[145000] TOP: start round 0
+[31245000] TOP: done  round 0 (3110 cycles, failures so far 0)
+[31245000] TOP: start round 1
+[48055000] TOP: done  round 1 (1681 cycles, failures so far 0)
+[48055000] TOP: start round 2
+[92345000] TOP: done  round 2 (4429 cycles, failures so far 0)
+[92345000] TOP: start round 3
+[109025000] TOP: done  round 3 (1668 cycles, failures so far 0)
+[109025000] TOP: start round 4
+[124405000] TOP: done  round 4 (1538 cycles, failures so far 0)
+[124405000] TOP: start round 5
+[160275000] TOP: done  round 5 (3587 cycles, failures so far 0)
+[160275000] TOP: start round 6
+[171995000] TOP: done  round 6 (1172 cycles, failures so far 0)
+[171995000] TOP: start round 7
+[223875000] TOP: done  round 7 (5188 cycles, failures so far 0)
+[223875000] TOP: start round 8
+[240925000] TOP: done  round 8 (1705 cycles, failures so far 0)
+[240925000] TOP: start round 9
+[264905000] TOP: done  round 9 (2398 cycles, failures so far 0)
+[264905000] TOP: start round 10
+[278245000] TOP: done  round 10 (1334 cycles, failures so far 0)
+[278245000] TOP: start round 11
+[310285000] TOP: done  round 11 (3204 cycles, failures so far 0)
+[310285000] TOP: start flush
+[310295000] TOP: done  flush (1 cycles, failures so far 0)
+
+================= SCOREBOARD SUMMARY (seed=4) =================
+  requests issued     : 0 (retries 0, PCrdGrants 0)
+  ops by kind         : RS=0 RC=0 RU=0 RO=0 WUF=0 WUP=0 WB=0 WC=0 CS=0 CI=0 MI=0 ST=0 SE=0 NRD=0 NWR=0
+                        CU=0 MU=0 EV=0 RNSD=0 WBP=0
+  reads checked       : 1127 (192 unchecked: unknown value / RespErr; 0 of those: too many writes in flight)
+  writes committed    : 762, silent stores 0
+  snoops answered     : 0
+  SN-F errors injected: 0 (seen at RN 0)
+  resets applied      : 0
+  ---- failures ----
+  read mismatches     : 0
+  stale cached data   : 0
+  SWMR violations     : 0
+  protocol errors     : 0
+  unexpected responses: 0
+  SN-F misroutes      : 0
+  memory mismatches   : 0
+  timeouts            : 0
+  DUT state/credit/cov: 0
+  ---- coverage ----
+  proto wb: Comp held while the data was not sent  12556
+  proto wb: a transaction waited for its P-credit  1479
+  proto: Comp before DBIDResp                      271
+  proto: CompDBIDResp                              125
+  proto: DBIDResp from another SrcID               223
+  proto: DBIDResp then Comp, before the data       116
+  proto: DBIDResp, data, then Comp                 281
+  proto: DataSepResp                               539
+  proto: PCrdGrant before its RetryAck             254
+  proto: RN-I waited for a DAT credit              8574
+  proto: RN-I waited for a REQ credit              3873
+  proto: ReadOnce data with DERR                   25
+  proto: RetryAck, then PCrdGrant                  256
+  proto: beats of two reads due together           935
+  proto: read beats out of order                   1085
+  proto: write Comp with NDERR                     31
+  rni wb: a write waited for another write's data beats 5366
+  rni: 2+ requests in flight                       25812
+  rni: ReadOnce                                    1127
+  rni: WriteUniqueFull                             223
+  rni: WriteUniquePtl                              546
+  rni: WriteUniquePtl with no byte enabled         24
+  rni: private line read back exactly              458
+  rni: read answered with RespErr                  25
+  rni: request held back by an open request to its line 14604
+  rni: request sent again after RetryAck + PCrdGrant 510
+  rni: request while another agent's write is in flight on the line 234
+  rni: response held (rsp_ready low)               603
+  rni: response overtook an older request          592
+  rni: write answered with RespErr                 31
+  sb: writes in flight on one line >=2             111
+========================================================
+
+  home: 510 RetryAck (254 PCrdGrant first), 539 DataSepResp, 25 DERR, 31 NDERR, 223 DBIDResp from another SrcID, write variants 281/116/271/125
+  rni : 1127 ReadOnce, 223 WriteUniqueFull, 546 WriteUniquePtl, 474 private exact checks, 56 RespErr, 592 out of order
+*** RN-I PROTOCOL REGRESSION: ALL CHECKS PASSED (seed=4) ***
+- ../RN-I/TB/TB_rni_proto.sv:199: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.048 2026-04-26
+- Verilator: $finish at 312us; walltime 0.110 s; speed 2.851 ms/s
+- Verilator: cpu 0.110 s on 1 threads; allocated 7 MB

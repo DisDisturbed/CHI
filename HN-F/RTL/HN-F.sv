@@ -34,6 +34,10 @@ module HN_F
   parameter int SF_WAYS        = 4,      // snoop filter ways
   parameter bit SF_BROADCAST   = 1'b0,   // 1: snoop every other RN-F on each request (no filtering;
                                          //    the filter still tracks lines and back-invalidates)
+  // RN index i can be snooped (default: all). A cacheless requester (RN-I:
+  // ReadOnce / WriteUnique only, no snoop channel) has its bit 0, so it is
+  // never snooped, also not with SF_BROADCAST = 1
+  parameter logic [MAX_NODES-1:0] SNOOPABLE = '1,
   parameter node_id_e  NODEID  = 7'h40,  // this HN-F
   parameter node_id_e  SNFID   = 7'h00,  // the SN-F behind it
   parameter nid_list_t RNF_NID = NID_SEQ1 // node ID of RN-F index i
@@ -200,6 +204,14 @@ module HN_F
   always_ff @(posedge clk) begin
     if (resetn && (req_flitv_flat[0] == Y) && !req_src_known) begin
       $error("[%0t] HN_F: request from SrcID %0h, which is not an RN-F of this HN-F (RNF_NID)", $time, req_flit_flat[0].srcid);
+    end
+    // a requester that cannot be snooped must not get a line it would have to
+    // give up on a snoop: ReadOnce, WriteUnique*, ReadNoSnp, WriteNoSnp* only
+    if (resetn && (req_flitv_flat[0] == Y) && req_src_known && !SNOOPABLE[req_src_idx] &&
+        !(req_flit_flat[0].opcode inside {REQ_READ_ONCE, REQ_WRITE_UNIQUE_FULL, REQ_WRITE_UNIQUE_PTL,
+                                          REQ_READ_NO_SNOOP, REQ_WRITE_NO_SNOOP_FULL, REQ_WRITE_NO_SNOOP_PTL})) begin
+      $error("[%0t] HN_F: %s from SrcID %0h, which cannot be snooped (SNOOPABLE): only ReadOnce, WriteUnique*, ReadNoSnp, WriteNoSnp* allowed",
+             $time, req_flit_flat[0].opcode.name(), req_flit_flat[0].srcid);
     end
   end
 
@@ -372,7 +384,8 @@ module HN_F
         .NUM_RNF        (NUM_RNF),
         .RNF_NID        (RNF_NID),
         .SF_WAYW        (SF_WAYW),
-        .SF_BROADCAST   (SF_BROADCAST)
+        .SF_BROADCAST   (SF_BROADCAST),
+        .SNOOPABLE      (SNOOPABLE)
       ) u_tshr_inst (
         .clk                 (clk),
         .resetn              (resetn),

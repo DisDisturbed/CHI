@@ -70,8 +70,14 @@ else ifeq ($(TB),rnf)
 else ifeq ($(TB),hni)
   TOP      := TB_hni
   ALL_G    := SEED=$(SEED) $(G)
+else ifeq ($(TB),rni)
+  TOP      := TB_rni
+  ALL_G    := SEED=$(SEED) $(G)
+else ifeq ($(TB),rni_proto)
+  TOP      := TB_rni_proto
+  ALL_G    := SEED=$(SEED) $(G)
 else
-  $(error Unknown TB '$(TB)'. Use TB=random, TB=directed, TB=rnf or TB=hni)
+  $(error Unknown TB '$(TB)'. Use TB=random, TB=directed, TB=rnf, TB=hni, TB=rni or TB=rni_proto)
 endif
 
 # Parameters are fixed at compile time, so every distinct set gets its own
@@ -86,7 +92,7 @@ FST   := $(OUT)/wave.fst
 GTKW  := waves/$(TB).gtkw
 
 SRCS  := $(wildcard ../common/RTL/*.sv ../common/TB/*.sv ../HN-F/RTL/*.sv ../HN-F/TB/*/*.sv \
-                   ../RN-F/RTL/*.sv ../RN-F/TB/*.sv ../SN-F/RTL/*.sv ../HN-I/RTL/*.sv ../HN-I/TB/*.sv ../XP/RTL/*.sv) \
+                   ../RN-F/RTL/*.sv ../RN-F/TB/*.sv ../RN-I/RTL/*.sv ../RN-I/TB/*.sv ../SN-F/RTL/*.sv ../HN-I/RTL/*.sv ../HN-I/TB/*.sv ../XP/RTL/*.sv) \
          $(wildcard filelists/*.f) support/sim_dump.sv Makefile
 
 # IMPURE: rnf_model.sv uses no_inline_task on tasks that reach sb.*, see README.
